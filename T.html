@@ -85,7 +85,6 @@
   @keyframes viewIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @keyframes shine { to { background-position: 200% center; } }
 
-  /* rows/cards animate only on page change (body.animating), not on every data update */
   .card, .tx-row, .credit-card, .chart-card { animation: none; }
   body.animating .card, body.animating .tx-row, body.animating .credit-card, body.animating .chart-card { animation: fadeUp .55s cubic-bezier(.25,1,.5,1) backwards; }
   .grid-cards .card:nth-child(1) { animation-delay: 0.05s; }
@@ -150,7 +149,6 @@
   .brand-text .name { font-size: 22px; letter-spacing: 0.02em; font-family:'Bangers',cursive; }
   .brand-text .tag { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
-  /* gradient titles */
   .topbar h1, .brand-text .name, .splash-title-text, .auth-brand {
     background: linear-gradient(90deg, var(--spidey-red), var(--spidey-blue), var(--spidey-red)); background-size: 200% auto;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite;
@@ -168,11 +166,37 @@
   .user-badge .sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
 
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 130px 20px 26px; margin: 14px 14px 0; border-radius: 22px; position: sticky; top: 14px; z-index: 20; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 16px 125px 16px 24px; margin: 14px 14px 0; border-radius: 22px;
+    position: sticky; top: 14px; z-index: 20;
+  }
   .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .topbar h1 { font-size: 25px; overflow-wrap: anywhere; font-family:'Bangers',cursive; letter-spacing: 0.02em; font-weight: 400; }
-  .topbar .date { font-size: 12.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
-  .topbar-actions { display: flex; gap: 12px; align-items: center; }
+  .topbar h1 { font-size: 24px; overflow-wrap: anywhere; font-family:'Bangers',cursive; letter-spacing: 0.02em; font-weight: 400; line-height: 1.1; }
+  .topbar .date { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+
+  /* ===== TOPBAR LIVE TAB METRIC PILLS ===== */
+  .topbar-metrics {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    flex: 1; justify-content: flex-end; min-width: 0;
+  }
+  .top-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 12px;
+    background: rgba(255,255,255,.42); border: 1px solid var(--glass-border);
+    box-shadow: 0 3px 10px rgba(11,42,107,.08);
+    font-size: 12px; white-space: nowrap;
+  }
+  body.theme-dark .top-pill { background: rgba(255,255,255,.07); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .top-pill .tp-lbl { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 10px; color: var(--muted); }
+  .top-pill .tp-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12.5px; color: var(--purple-deep); }
+  .top-pill.tp-inc { border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.10); }
+  .top-pill.tp-inc .tp-val { color: var(--income); }
+  .top-pill.tp-exp { border-color: rgba(230,36,41,.35); background: rgba(230,36,41,.10); }
+  .top-pill.tp-exp .tp-val { color: var(--expense); }
+  .top-pill.tp-blue { border-color: rgba(29,78,216,.35); background: rgba(29,78,216,.10); }
+  .top-pill.tp-blue .tp-val { color: var(--transfer); }
 
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 14px; font-size: 14px; font-weight: 700; position: relative; overflow: hidden; }
   .btn-primary { background: linear-gradient(150deg, var(--purple) 0%, var(--spidey-red-deep) 100%); color: #fff; box-shadow: 0 6px 16px rgba(163,14,18,0.35); }
@@ -229,6 +253,71 @@
   .tx-row.has-receipt .tx-main .cat::after { content: '📎'; font-size: 11px; margin-left: 6px; opacity: 0.7; }
   .empty-state { padding: 36px; text-align: center; color: var(--muted); font-size: 14px; }
   .empty-state .avatar { margin: 0 auto 12px; }
+
+  /* ===== PROFILE QUICK FUNCTION CARDS (BALANCE SHEETS & PAYMENT MODES) ===== */
+  .profile-tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .tool-launch-card {
+    padding: 20px; display: flex; align-items: center; gap: 16px; cursor: pointer;
+    text-align: left; transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
+  }
+  .tool-launch-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(230,36,41,.18), inset 0 1px 0 rgba(255,255,255,.7); }
+  .tool-launch-card .tool-info { flex: 1; min-width: 0; }
+  .tool-launch-card .tool-title { font-family: 'Baloo 2', sans-serif; font-size: 18px; font-weight: 700; color: var(--purple-deep); }
+  .tool-launch-card .tool-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .tool-launch-card .tool-arrow { font-size: 20px; color: var(--purple); font-weight: 800; }
+  @media (max-width: 720px) { .profile-tools-grid { grid-template-columns: 1fr; } }
+
+  /* ===== CHECKLISTS TAB (SPIDER-MAN CLAY/GLASS UI) ===== */
+  .chk-month-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px; margin-bottom: 18px; }
+  .chk-month-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chk-month-nav input[type="month"] {
+    padding: 9px 14px; border-radius: 12px; border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,.45); backdrop-filter: blur(10px);
+    font-size: 14px; font-weight: 700; color: var(--purple-deep); outline: none;
+  }
+  body.theme-dark .chk-month-nav input[type="month"] { background: rgba(255,255,255,.08); }
+  .chk-filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chk-pill { padding: 8px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--glass-border); background: rgba(255,255,255,.32); }
+  body.theme-dark .chk-pill { background: rgba(255,255,255,.06); }
+  .chk-pill.active { background: linear-gradient(135deg, var(--purple) 0%, var(--spidey-blue-deep) 100%); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(230,36,41,.28); }
+
+  .chk-add-card { padding: 20px; margin-bottom: 18px; }
+  .chk-add-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chk-add-head h3 { color: var(--purple-deep); font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .chk-type-pills { display: flex; gap: 6px; }
+  .chk-type-pills button { padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--glass-border); color: var(--muted); background: rgba(255,255,255,.35); }
+  body.theme-dark .chk-type-pills button { background: rgba(255,255,255,.07); }
+  .chk-type-pills button.sel-expense { border-color: var(--expense); color: var(--expense); background: rgba(230,36,41,0.12); }
+  .chk-type-pills button.sel-income { border-color: var(--income); color: var(--income); background: rgba(22,163,74,0.12); }
+
+  .chk-inputs-row { display: grid; grid-template-columns: 1.6fr 140px 150px 140px auto; gap: 10px; align-items: center; }
+  .chk-inputs-row input, .chk-inputs-row select {
+    padding: 11px 14px; border-radius: 12px; border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,.45); backdrop-filter: blur(10px);
+    font-size: 13.5px; font-weight: 600; color: var(--ink); outline: none; width: 100%;
+  }
+  body.theme-dark .chk-inputs-row input, body.theme-dark .chk-inputs-row select { background: rgba(255,255,255,.07); }
+  .chk-inputs-row select option { color: #101B36; }
+  @media (max-width: 1080px) {
+    .chk-inputs-row { grid-template-columns: 1fr 1fr; }
+    .chk-inputs-row button { grid-column: 1 / -1; justify-content: center; }
+  }
+  @media (max-width: 580px) {
+    .chk-inputs-row { grid-template-columns: 1fr; }
+  }
+
+  .chk-row { display: grid; grid-template-columns: 30px 40px 1fr auto auto; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); transition: background .2s, opacity .2s; }
+  .chk-row:last-child { border-bottom: none; }
+  .chk-row:hover { background: rgba(230,36,41,0.05); }
+  .chk-row.is-done { opacity: 0.62; }
+  .chk-row.is-done .chk-title-txt { text-decoration: line-through; color: var(--muted); }
+  .chk-title { font-weight: 700; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chk-badge { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 8px; text-transform: uppercase; letter-spacing: .04em; }
+  .chk-badge.paid { background: rgba(22,163,74,.14); color: var(--income); border: 1px solid rgba(22,163,74,.3); }
+  .chk-badge.liability { background: rgba(230,36,41,.14); color: var(--expense); border: 1px solid rgba(230,36,41,.3); }
+  .chk-badge.expected { background: rgba(29,78,216,.14); color: var(--transfer); border: 1px solid rgba(29,78,216,.3); }
+  .chk-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 980px) { .chk-row { padding: 12px 14px; gap: 10px; } }
 
   .receipt-upload-wrap { border: 2px dashed var(--line); border-radius: 16px; padding: 16px; text-align: center; cursor: pointer; position: relative; overflow: hidden; background: rgba(255,255,255,.25); transition: border-color 0.25s ease, transform 0.2s ease; }
   .receipt-upload-wrap:hover { border-color: var(--purple); transform: translateY(-1px); }
@@ -386,9 +475,16 @@
   @media (max-width: 980px) {
     .shell { flex-direction: column; padding-bottom: 78px; }
     .sidebar { display: none; }
-    .topbar { padding: 16px 70px 16px 20px; margin: 10px; }
-    .topbar h1 { font-size: 21px; }
+    .topbar { padding: 14px 58px 14px 16px; margin: 10px; gap: 10px; }
+    .topbar h1 { font-size: 20px; }
     .topbar .date { display: none; }
+    .topbar-metrics {
+      order: 3; flex-basis: 100%; justify-content: flex-start;
+      flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px;
+      margin-right: -42px; scrollbar-width: none;
+    }
+    .topbar-metrics::-webkit-scrollbar { display: none; }
+    .topbar-actions .btn { padding: 9px 14px; font-size: 13px; }
     .content { padding: 16px; }
     .mobile-nav-bar { display: flex; position: fixed; bottom: 10px; left: 10px; right: 10px; height: 66px; border-radius: 22px; z-index: 100; justify-content: space-around; align-items: center; padding: 0 6px; }
     .mobile-nav-bar button { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; color: var(--muted); font-weight: 700; gap: 3px; flex: 1; height: 100%; }
@@ -401,7 +497,7 @@
     .bulk-bar { top: 80px; }
   }
 
-  /* ===== v3: profile + categories ===== */
+  /* ===== profile + categories ===== */
   .profile-hero { display: flex; align-items: center; gap: 16px; padding: 22px; margin-bottom: 8px; }
   .profile-hero .pname-big { font-family: 'Baloo 2', sans-serif; font-size: 24px; font-weight: 700; background: linear-gradient(90deg, var(--spidey-red), var(--spidey-blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .profile-hero .pmeta { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 2px; }
@@ -562,9 +658,8 @@
     <nav class="nav mainNavBind">
       <button data-view="dashboard" class="active"><span class="nav-ico">📊</span>Dashboard</button>
       <button data-view="transactions"><span class="nav-ico">📜</span>All Entries</button>
-      <button data-view="statements"><span class="nav-ico">🧾</span>Balance Sheets</button>
+      <button data-view="checklists"><span class="nav-ico">✅</span>Checklists</button>
       <button data-view="credits"><span class="nav-ico">🕸️</span>Loans</button>
-      <button data-view="modes"><span class="nav-ico">💳</span>Payment Modes</button>
       <button data-view="profile"><span class="nav-ico">👤</span>Profile</button>
     </nav>
 
@@ -576,9 +671,8 @@
   <nav class="mobile-nav-bar mainNavBind clay">
     <button data-view="dashboard" class="active"><span class="nav-icon">📊</span><span>Home</span></button>
     <button data-view="transactions"><span class="nav-icon">📜</span><span>Entries</span></button>
-    <button data-view="statements"><span class="nav-icon">🧾</span><span>Sheets</span></button>
+    <button data-view="checklists"><span class="nav-icon">✅</span><span>Checklist</span></button>
     <button data-view="credits"><span class="nav-icon">🕸️</span><span>Loans</span></button>
-    <button data-view="modes"><span class="nav-icon">💳</span><span>Modes</span></button>
     <button data-view="profile"><span class="nav-icon">👤</span><span>Profile</span></button>
   </nav>
 
@@ -591,12 +685,14 @@
           <div class="date" id="todayDate"></div>
         </div>
       </div>
+      <div class="topbar-metrics" id="topbarMetrics"></div>
       <div class="topbar-actions">
         <button class="btn btn-gold" id="openTxModal">+ Add Entry</button>
       </div>
     </header>
 
     <div class="content">
+      <!-- DASHBOARD -->
       <section class="view active" id="view-dashboard">
         <div class="grid-cards">
           <div class="card balance clay">
@@ -640,6 +736,7 @@
         <div class="panel clay" id="recentTxPanel"></div>
       </section>
 
+      <!-- ALL ENTRIES -->
       <section class="view" id="view-transactions">
         <div class="filters">
           <select id="filterType">
@@ -675,7 +772,11 @@
         <div class="panel clay" id="allTxPanel"></div>
       </section>
 
+      <!-- BALANCE SHEETS (Launched from Profile) -->
       <section class="view" id="view-statements">
+        <div style="margin-bottom:14px;">
+          <button type="button" class="btn btn-ghost" onclick="goTo('profile')">← Back to Profile</button>
+        </div>
         <div class="filters">
           <select id="sheetMethodSelect"></select>
           <input type="text" id="sheetSearchPerson" placeholder="Filter by target person name...">
@@ -720,6 +821,70 @@
         </div>
       </section>
 
+      <!-- CHECKLISTS TAB -->
+      <section class="view" id="view-checklists">
+        <div class="chk-month-bar clay">
+          <div class="chk-month-nav">
+            <button type="button" class="btn btn-ghost" id="checklistPrevMonthBtn" style="padding:8px 12px;">◀</button>
+            <input type="month" id="checklistMonthFilter">
+            <button type="button" class="btn btn-ghost" id="checklistNextMonthBtn" style="padding:8px 12px;">▶</button>
+            <button type="button" class="btn btn-ghost" id="checklistThisMonthBtn" style="padding:8px 14px;">This Month</button>
+          </div>
+          <div class="chk-filter-pills" id="checklistStatusPills">
+            <button type="button" class="chk-pill active" data-status="all">All</button>
+            <button type="button" class="chk-pill" data-status="pending">Unpaid</button>
+            <button type="button" class="chk-pill" data-status="done">Paid</button>
+          </div>
+        </div>
+
+        <div class="grid-cards" style="margin-bottom:18px;">
+          <div class="card clay">
+            <div class="card-top-row">
+              <div class="label">Liability (Still Unpaid)</div>
+              <div class="avatar avatar-expense avatar-xs">⏳</div>
+            </div>
+            <div class="value num" id="chkStatLiability" style="color:var(--expense);">₹0</div>
+          </div>
+          <div class="card clay">
+            <div class="card-top-row">
+              <div class="label">Done / Paid (Expenses)</div>
+              <div class="avatar avatar-income avatar-xs">✅</div>
+            </div>
+            <div class="value num" id="chkStatDone" style="color:var(--income);">₹0</div>
+          </div>
+          <div class="card clay">
+            <div class="card-top-row">
+              <div class="label">Upcoming Income (Pending / Recv)</div>
+              <div class="avatar avatar-transfer avatar-xs">💰</div>
+            </div>
+            <div class="value num" id="chkStatIncome" style="color:var(--transfer);">₹0</div>
+          </div>
+        </div>
+
+        <div class="chk-add-card clay">
+          <div class="chk-add-head">
+            <h3>🕸️ Add Upcoming Bill or Income</h3>
+            <div class="chk-type-pills" id="chkTypePills">
+              <button type="button" data-val="expense" class="sel-expense">Expense (Liability)</button>
+              <button type="button" data-val="income">Upcoming Income</button>
+            </div>
+          </div>
+          <form id="checklistForm">
+            <div class="chk-inputs-row">
+              <input type="text" id="chkTitle" placeholder="Title (e.g. Room Rent, WiFi, Salary)" required>
+              <input type="number" step="0.01" id="chkAmount" placeholder="Amount (₹)" required>
+              <input type="date" id="chkDueDate" title="Due Date">
+              <select id="chkMethod"></select>
+              <button type="submit" class="btn btn-gold">+ Add Item</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-title" id="checklistListHeading">📋 Monthly Checklist</div>
+        <div class="panel clay" id="checklistPanel"></div>
+      </section>
+
+      <!-- LOANS -->
       <section class="view" id="view-credits">
         <div class="grid-cards" style="grid-template-columns: 1fr 1fr;">
           <div class="card clay">
@@ -752,13 +917,36 @@
         </div>
       </section>
 
+      <!-- PROFILE (Includes Balance Sheets & Payment Modes as 2 Functions) -->
       <section class="view" id="view-profile">
         <div class="profile-hero clay">
           <div class="avatar avatar-lg avatar-p0" id="profileAvatar">?</div>
-          <div>
+          <div style="flex:1; min-width:0;">
             <div class="pname-big" id="profileName">guest</div>
             <div class="pmeta" id="profileMeta"></div>
           </div>
+          <button class="btn btn-ghost logOutActionBtn" style="flex-shrink:0;">Log Out</button>
+        </div>
+
+        <div class="section-title">🕸️ Workspace Functions</div>
+        <div class="profile-tools-grid">
+          <button type="button" class="tool-launch-card clay" onclick="goTo('statements')">
+            <div class="avatar avatar-p2">🧾</div>
+            <div class="tool-info">
+              <div class="tool-title">Account Balance Sheets</div>
+              <div class="tool-desc">View running ledgers per account, filter by date, and export PDF or CSV.</div>
+            </div>
+            <span class="tool-arrow">➔</span>
+          </button>
+
+          <button type="button" class="tool-launch-card clay" onclick="goTo('modes')">
+            <div class="avatar avatar-p1">💳</div>
+            <div class="tool-info">
+              <div class="tool-title">Payment Modes</div>
+              <div class="tool-desc">Add or manage custom bank accounts, wallets, Cash, and UPI modes.</div>
+            </div>
+            <span class="tool-arrow">➔</span>
+          </button>
         </div>
 
         <div class="section-title">🏷️ My Categories</div>
@@ -784,7 +972,11 @@
         <button class="btn btn-ghost" id="resetCatsBtn" style="margin-top:18px;">↺ Reset categories to defaults</button>
       </section>
 
+      <!-- PAYMENT MODES (Launched from Profile) -->
       <section class="view" id="view-modes">
+        <div style="margin-bottom:14px;">
+          <button type="button" class="btn btn-ghost" onclick="goTo('profile')">← Back to Profile</button>
+        </div>
         <div class="card clay" style="max-width:400px; margin-bottom:24px;">
           <h3 style="margin-bottom:12px; color:var(--purple-deep); font-size:16px;">Add Custom Payment Mode</h3>
           <form id="addModeForm">
@@ -950,7 +1142,6 @@ const db = getDatabase(app);
 Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
 Chart.defaults.font.weight = '600';
 
-// OpenRouter key is synced live from Firebase (config/openRouterApiKey).
 let currentOpenRouterKey = "";
 onValue(ref(db, "config/openRouterApiKey"), (snap) => {
   currentOpenRouterKey = snap.val() || "";
@@ -975,8 +1166,10 @@ async function uploadReceiptImage(file) {
 
 let currentSessionUser = null;
 let databaseStreamPath = "";
+let currentActiveView = "dashboard";
 let transactions = [];
 let credits = [];
+let checklists = [];
 let paymentModes = ["Cash", "UPI"];
 let balances = {};
 let balancesLoaded = false;
@@ -1009,11 +1202,6 @@ async function commitTx(key, payload, deltas, removeKey) {
     if (d) writes[`${base}/balances/${m}`] = round2(Number(balances[m] || 0) + d);
   }
   await update(ref(db), writes);
-}
-async function applyBalanceDelta(deltas) {
-  const updates = {};
-  for (const [m, d] of Object.entries(deltas)) if (d) updates[m] = round2(Number(balances[m] || 0) + d);
-  if (Object.keys(updates).length) await update(ref(db, `${databaseStreamPath}/balances`), updates);
 }
 
 function backfillMissingModeBalances() {
@@ -1353,6 +1541,7 @@ function initializeUserSession(username, userKey) {
   document.getElementById("appShell").style.display = "flex";
   document.getElementById("viewTitle").textContent = `Hi, ${username}`;
 
+  initChecklistDefaults();
   resetCategoriesToDefaults();
   startCategoryListener();
   startSyncListeners();
@@ -1392,6 +1581,13 @@ function startSyncListeners() {
     credits.sort((a,b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
     renderCredits();
   });
+
+  onValue(ref(db, `${databaseStreamPath}/checklists`), (snap) => { if (myPath !== databaseStreamPath) return;
+    const val = snap.val();
+    checklists = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
+    checklists.sort((a,b) => (a.dueDate || '').localeCompare(b.dueDate || '') || (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    renderChecklists();
+  });
 }
 
 function updatePaymentModeDropdowns() {
@@ -1400,13 +1596,19 @@ function updatePaymentModeDropdowns() {
   const toSel = document.getElementById("txToMethod");
   const filterSel = document.getElementById("filterMethod");
   const sheetSel = document.getElementById("sheetMethodSelect");
+  const chkSel = document.getElementById("chkMethod");
 
   const prevSheet = sheetSel.value;
   const prevFilter = filterSel.value;
+  const prevChk = chkSel ? chkSel.value : '';
   const optionsHTML = paymentModes.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
   tSel.innerHTML = optionsHTML;
   fSel.innerHTML = optionsHTML;
   toSel.innerHTML = optionsHTML;
+  if (chkSel) {
+    chkSel.innerHTML = optionsHTML;
+    if (prevChk && paymentModes.includes(prevChk)) chkSel.value = prevChk;
+  }
 
   filterSel.innerHTML = '<option value="all">All Payment Modes</option>' + paymentModes.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
   if (prevFilter && (prevFilter === 'all' || paymentModes.includes(prevFilter))) filterSel.value = prevFilter;
@@ -1431,24 +1633,301 @@ function formatDate(d) {
   if(!d) return '';
   return new Date(d+'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+function formatMonthLabel(ym) {
+  if(!ym || ym.length < 7) return 'Selected Month';
+  const [y, m] = ym.split('-');
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+}
 function escapeHTML(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const views = ['dashboard','transactions','statements','credits','modes','profile'];
-function goTo(view) {
+/* ===================== TOPBAR DYNAMIC BALANCES BAR ===================== */
+function updateTopbarMetrics() {
+  const box = document.getElementById('topbarMetrics');
+  if (!box || !currentSessionUser) return;
+
+  const pill = (lbl, val, cls = '') =>
+    `<div class="top-pill ${cls}"><span class="tp-lbl">${escapeHTML(lbl)}</span><span class="tp-val">${escapeHTML(val)}</span></div>`;
+
+  if (currentActiveView === 'dashboard') {
+    // Show Cash, UPI, and any other configured payment mode balances
+    box.innerHTML = paymentModes.map(m => pill(m, fmt(balances[m] || 0), 'tp-blue')).join('');
+  } else if (currentActiveView === 'transactions') {
+    const list = getFilteredTx();
+    const inc = list.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const exp = list.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+    box.innerHTML = pill('In', fmt(round2(inc)), 'tp-inc') + pill('Out', fmt(round2(exp)), 'tp-exp');
+  } else if (currentActiveView === 'checklists') {
+    const mInp = document.getElementById('checklistMonthFilter');
+    const ym = (mInp && mInp.value) ? mInp.value : todayISO().slice(0, 7);
+    const monthItems = checklists.filter(item => (item.month || (item.dueDate ? item.dueDate.slice(0, 7) : '')) === ym);
+    const liability = monthItems.filter(x => x.type !== 'income' && !x.done).reduce((s, x) => s + Number(x.amount || 0), 0);
+    const done = monthItems.filter(x => x.type !== 'income' && x.done).reduce((s, x) => s + Number(x.amount || 0), 0);
+    box.innerHTML = pill('Liability', fmt(round2(liability)), 'tp-exp') + pill('Done', fmt(round2(done)), 'tp-inc');
+  } else if (currentActiveView === 'credits') {
+    const lent = credits.filter(c => c.type === 'lent' && c.status === 'pending').reduce((a, b) => a + Number(b.amount || 0), 0);
+    const borrowed = credits.filter(c => c.type === 'borrowed' && c.status === 'pending').reduce((a, b) => a + Number(b.amount || 0), 0);
+    box.innerHTML = pill('Lent', fmt(round2(lent)), 'tp-inc') + pill('Borrowed', fmt(round2(borrowed)), 'tp-exp');
+  } else if (currentActiveView === 'statements') {
+    const totalIn = lastSheet ? lastSheet.totalIn : 0;
+    const totalOut = lastSheet ? lastSheet.totalOut : 0;
+    box.innerHTML = pill('Incomes', fmt(round2(totalIn)), 'tp-inc') + pill('Spends', fmt(round2(totalOut)), 'tp-exp');
+  } else {
+    const totalBal = paymentModes.reduce((s, m) => s + Number(balances[m] || 0), 0);
+    box.innerHTML = pill('Total Balance', fmt(round2(totalBal)), 'tp-blue');
+  }
+}
+
+const views = ['dashboard','transactions','statements','checklists','credits','modes','profile'];
+window.goTo = function(view) {
+  currentActiveView = view;
   views.forEach(v => document.getElementById('view-'+v).classList.toggle('active', v===view));
-  document.querySelectorAll('.mainNavBind button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-  const titles = { dashboard: null, transactions: 'All Entries', statements: 'Account Ledgers', credits: 'Loans & Debts', modes: 'Payment Accounts', profile: 'My Profile' };
+  const navTarget = (view === 'statements' || view === 'modes') ? 'profile' : view;
+  document.querySelectorAll('.mainNavBind button').forEach(b => b.classList.toggle('active', b.dataset.view === navTarget));
+  const titles = {
+    dashboard: null,
+    transactions: 'All Entries',
+    statements: 'Account Ledgers',
+    checklists: 'Monthly Checklists',
+    credits: 'Loans & Debts',
+    modes: 'Payment Accounts',
+    profile: 'My Profile'
+  };
   const titleText = titles[view] || (currentSessionUser ? `Hi, ${currentSessionUser}` : 'Dashboard');
   document.getElementById('viewTitle').textContent = titleText;
   if(view === 'statements') generateAccountBalanceSheet();
+  if(view === 'checklists') renderChecklists();
   if(view === 'profile') renderProfile();
+  updateTopbarMetrics();
+  pulseAnim();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-document.querySelectorAll('.mainNavBind button').forEach(b => { if(b.dataset.view) b.addEventListener('click', () => goTo(b.dataset.view)); });
+};
+document.querySelectorAll('.mainNavBind button').forEach(b => { if(b.dataset.view) b.addEventListener('click', () => window.goTo(b.dataset.view)); });
 
 document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+/* ===================== MONTHLY CHECKLISTS ENGINE ===================== */
+let chkInputType = 'expense';
+let chkFilterStatus = 'all';
+
+function initChecklistDefaults() {
+  const ym = todayISO().slice(0, 7);
+  const mInp = document.getElementById('checklistMonthFilter');
+  if (mInp && !mInp.value) mInp.value = ym;
+  const dInp = document.getElementById('chkDueDate');
+  if (dInp && !dInp.value) dInp.value = todayISO();
+}
+
+function shiftChecklistMonth(delta) {
+  const mInp = document.getElementById('checklistMonthFilter');
+  const cur = mInp.value || todayISO().slice(0, 7);
+  const [y, m] = cur.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  const nextYm = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  mInp.value = nextYm;
+  syncDueDateToSelectedMonth();
+  renderChecklists();
+}
+
+function syncDueDateToSelectedMonth() {
+  const ym = document.getElementById('checklistMonthFilter').value;
+  const dInp = document.getElementById('chkDueDate');
+  if (!ym || !dInp) return;
+  if (!dInp.value || !dInp.value.startsWith(ym)) {
+    const today = todayISO();
+    dInp.value = today.startsWith(ym) ? today : `${ym}-01`;
+  }
+}
+
+document.getElementById('checklistMonthFilter').addEventListener('change', () => {
+  syncDueDateToSelectedMonth();
+  renderChecklists();
+});
+document.getElementById('checklistPrevMonthBtn').addEventListener('click', () => shiftChecklistMonth(-1));
+document.getElementById('checklistNextMonthBtn').addEventListener('click', () => shiftChecklistMonth(1));
+document.getElementById('checklistThisMonthBtn').addEventListener('click', () => {
+  document.getElementById('checklistMonthFilter').value = todayISO().slice(0, 7);
+  syncDueDateToSelectedMonth();
+  renderChecklists();
+});
+
+document.getElementById('checklistStatusPills').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  chkFilterStatus = b.dataset.status;
+  document.querySelectorAll('#checklistStatusPills button').forEach(x => x.classList.toggle('active', x === b));
+  renderChecklists();
+});
+
+document.getElementById('chkTypePills').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  chkInputType = b.dataset.val;
+  document.querySelectorAll('#chkTypePills button').forEach(x => x.classList.remove('sel-expense', 'sel-income'));
+  b.classList.add(chkInputType === 'income' ? 'sel-income' : 'sel-expense');
+});
+
+document.getElementById('checklistForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = document.getElementById('chkTitle').value.trim();
+  const amount = round2(parseFloat(document.getElementById('chkAmount').value));
+  const type = chkInputType;
+  const selectedYm = document.getElementById('checklistMonthFilter').value || todayISO().slice(0, 7);
+  const dueDate = document.getElementById('chkDueDate').value || `${selectedYm}-01`;
+  const month = dueDate.slice(0, 7);
+  const method = document.getElementById('chkMethod').value || paymentModes[0] || 'Cash';
+
+  if (!title) return showToast("Enter a title.");
+  if (!amount || amount <= 0) return showToast("Enter a valid amount.");
+
+  const payload = {
+    type,
+    title,
+    amount,
+    dueDate,
+    month,
+    method,
+    done: false,
+    createdAtMs: Date.now()
+  };
+
+  try {
+    await push(ref(db, `${databaseStreamPath}/checklists`), payload);
+    document.getElementById('chkTitle').value = '';
+    document.getElementById('chkAmount').value = '';
+    if (month !== selectedYm) {
+      document.getElementById('checklistMonthFilter').value = month;
+    }
+    showToast("Added to checklist!");
+  } catch (err) {
+    showToast("Failed: " + err.message);
+  }
+});
+
+window.toggleChecklistItem = async (id, checked) => {
+  const item = checklists.find(x => x.id === id);
+  if (!item) return;
+  try {
+    await update(ref(db, `${databaseStreamPath}/checklists/${id}`), {
+      done: checked,
+      paidAtMs: checked ? Date.now() : null
+    });
+    showToast(checked ? (item.type === 'income' ? "Marked as received!" : "Marked as paid!") : "Marked as unpaid.");
+  } catch (err) {
+    showToast("Update failed: " + err.message);
+  }
+};
+
+window.postChecklistToLedger = async (id) => {
+  const item = checklists.find(x => x.id === id);
+  if (!item) return;
+  if (item.loggedVoucher) return showToast(`Already logged as ${item.loggedVoucher}`);
+  if (!confirm(`Log "${item.title}" (${fmt(item.amount)}) into ${item.method} entries and mark as paid?`)) return;
+
+  const payload = {
+    type: item.type === 'income' ? 'income' : 'expense',
+    amount: round2(Number(item.amount) || 0),
+    method: paymentModes.includes(item.method) ? item.method : (paymentModes[0] || 'Cash'),
+    category: item.type === 'income' ? (CATEGORIES_INCOME[0] || 'Salary') : (CATEGORIES_EXPENSE.includes('Bills') ? 'Bills' : (CATEGORIES_EXPENSE[0] || 'Other')),
+    date: todayISO(),
+    note: item.title,
+    createdAtMs: Date.now()
+  };
+
+  try {
+    const vKey = await nextVoucher(payload.type);
+    await commitTx(vKey, payload, txDeltas(payload));
+    await update(ref(db, `${databaseStreamPath}/checklists/${id}`), {
+      done: true,
+      paidAtMs: Date.now(),
+      loggedVoucher: vKey
+    });
+    showToast(`Logged to Entries (${vKey})!`);
+  } catch (err) {
+    showToast("Failed: " + err.message);
+  }
+};
+
+window.deleteChecklistItem = async (id) => {
+  if (!confirm("Remove this item from checklist?")) return;
+  try {
+    await remove(ref(db, `${databaseStreamPath}/checklists/${id}`));
+    showToast("Removed.");
+  } catch (err) {
+    showToast("Delete failed: " + err.message);
+  }
+};
+
+function renderChecklists() {
+  const panel = document.getElementById('checklistPanel');
+  if (!panel) return;
+  const mInp = document.getElementById('checklistMonthFilter');
+  const ym = (mInp && mInp.value) ? mInp.value : todayISO().slice(0, 7);
+
+  document.getElementById('checklistListHeading').textContent = `📋 Checklist — ${formatMonthLabel(ym)}`;
+
+  const monthItems = checklists.filter(item => {
+    const itemYm = item.month || (item.dueDate ? item.dueDate.slice(0, 7) : '');
+    return itemYm === ym;
+  });
+
+  const liabilityTotal = monthItems
+    .filter(x => x.type !== 'income' && !x.done)
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  const doneExpenseTotal = monthItems
+    .filter(x => x.type !== 'income' && x.done)
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  const pendingIncomeTotal = monthItems
+    .filter(x => x.type === 'income' && !x.done)
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  const receivedIncomeTotal = monthItems
+    .filter(x => x.type === 'income' && x.done)
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  countTo(document.getElementById('chkStatLiability'), round2(liabilityTotal));
+  countTo(document.getElementById('chkStatDone'), round2(doneExpenseTotal));
+  document.getElementById('chkStatIncome').textContent = `${fmt(round2(pendingIncomeTotal))} / ${fmt(round2(receivedIncomeTotal))}`;
+
+  let visible = monthItems;
+  if (chkFilterStatus === 'pending') visible = monthItems.filter(x => !x.done);
+  else if (chkFilterStatus === 'done') visible = monthItems.filter(x => !!x.done);
+
+  if (!visible.length) {
+    panel.innerHTML = `<div class="empty-state"><div class="avatar avatar-p2 avatar-lg" style="margin:0 auto 12px;">🕸️</div>No checklist items for ${escapeHTML(formatMonthLabel(ym))}.</div>`;
+    updateTopbarMetrics();
+    return;
+  }
+
+  panel.innerHTML = visible.map((item, idx) => {
+    const isInc = item.type === 'income';
+    const isDone = !!item.done;
+    const badgeHTML = isDone
+      ? `<span class="chk-badge paid">${isInc ? 'Received' : 'Paid'}</span>`
+      : `<span class="chk-badge ${isInc ? 'expected' : 'liability'}">${isInc ? 'Upcoming Income' : 'Liability'}</span>`;
+    const voucherTag = item.loggedVoucher ? `<span class="vno vno-${isInc ? 'R' : 'P'}">${escapeHTML(item.loggedVoucher)}</span>` : '';
+
+    return `<div class="chk-row ${isDone ? 'is-done' : ''}" style="animation-delay:${Math.min(idx, 12) * 0.04}s">
+      <label class="chk" title="Mark as ${isDone ? 'unpaid' : 'paid'}">
+        <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}', this.checked)">
+        <span></span>
+      </label>
+      <div class="avatar ${isInc ? 'avatar-income' : 'avatar-expense'}">${isInc ? '↙' : '↗'}</div>
+      <div class="tx-main">
+        <div class="chk-title">${voucherTag}<span class="chk-title-txt">${escapeHTML(item.title)}</span>${badgeHTML}</div>
+        <div class="chk-sub">${item.dueDate ? 'Due: ' + formatDate(item.dueDate) + ' • ' : ''}via ${escapeHTML(item.method || 'Cash')}</div>
+      </div>
+      <div class="tx-amt ${isInc ? 'income' : 'expense'}">${isInc ? '+' : '-'}${fmt(item.amount)}</div>
+      <div class="tx-actions">
+        ${!item.loggedVoucher ? `<button class="mini-btn settle" title="Record in Entries & Mark Paid" onclick="postChecklistToLedger('${item.id}')">+ Log</button>` : ''}
+        <button class="tx-del" title="Delete" onclick="deleteChecklistItem('${item.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateTopbarMetrics();
+}
 
 const txOverlay = document.getElementById('txOverlay');
 let txType = 'expense';
@@ -1798,7 +2277,9 @@ async function triggerMainAIStreamPipeline() {
         voucher: t.voucherNo || null, type: t.type, amount: t.amount, date: t.date, method: t.method || 'transfer',
         from: t.fromMethod || null, to: t.toMethod || null, category: t.category || null, note: t.note || ''
       })),
-      availableExpenseCategories: CATEGORIES_EXPENSE, availableIncomeCategories: CATEGORIES_INCOME, activeCreditsAndLoansRecords: credits.map(c => ({ type: c.type, person: c.person, amount: c.amount, status: c.status, note: c.note || '' }))
+      availableExpenseCategories: CATEGORIES_EXPENSE, availableIncomeCategories: CATEGORIES_INCOME,
+      activeCreditsAndLoansRecords: credits.map(c => ({ type: c.type, person: c.person, amount: c.amount, status: c.status, note: c.note || '' })),
+      monthlyChecklistsRecords: checklists.map(c => ({ type: c.type, title: c.title, amount: c.amount, month: c.month, dueDate: c.dueDate, done: !!c.done }))
     };
 
     const coreOmnipresentPromptSystemContext = `You are a dynamic personal ledger assistant system called "A Manager". You are connected to live user data arrays.
@@ -1816,7 +2297,7 @@ async function triggerMainAIStreamPipeline() {
     Strict parse format schema to return for loan record matching:
     {"action":"save_loan","type":"lent/borrowed","person":"PersonName","amount":0.00,"note":"Context description"}
 
-    WAY 3: IF the user is asking a conversational mathematical question regarding balances, history dates, records, or calculations, answer them in standard human terms inside a friendly single conversational paragraph. Do not use markdown charts.
+    WAY 3: IF the user is asking a conversational mathematical question regarding balances, checklists, liabilities, history dates, records, or calculations, answer them in standard human terms inside a friendly single conversational paragraph. Do not use markdown charts.
     Strict parse format schema to return for general chat responses:
     {"action":"chat_response","reply":"Your textual friendly financial breakdown analysis goes here."}
 
@@ -1940,6 +2421,7 @@ function generateAccountBalanceSheet() {
   const totalEffect = transactions.reduce((s, t) => s + effectOn(t, mode), 0);
   let running = round2(Number(balances[mode] || 0) - totalEffect);
   let closing = running;
+  let totalIn = 0, totalOut = 0;
   const rows = [];
 
   [...transactions].reverse().forEach(t => {
@@ -1951,16 +2433,29 @@ function generateAccountBalanceSheet() {
     if (endDate && t.date > endDate) return;
     if (personFilter && !(t.note || '').toLowerCase().includes(personFilter) && !(t.category || '').toLowerCase().includes(personFilter) && !(t.voucherNo || '').toLowerCase().includes(personFilter)) return;
     const isT = t.type === 'transfer';
+    const outAmt = eff < 0 ? -eff : 0;
+    const inAmt = eff > 0 ? eff : 0;
+    totalOut += outAmt;
+    totalIn += inAmt;
     rows.push({
       date: t.date, type: isT ? 'Transfer' : t.category,
       desc: isT ? `Transfer: ${t.fromMethod} ➔ ${t.toMethod}${t.note ? ' (' + t.note + ')' : ''}` : (t.note || 'Ledger entry'),
-      out: eff < 0 ? fmt(-eff) : '-', in: eff > 0 ? fmt(eff) : '-', bal: fmt(running),
-      o: eff < 0 ? -eff : 0, i: eff > 0 ? eff : 0, b: running, v: t.voucherNo || ''
+      out: outAmt ? fmt(outAmt) : '-', in: inAmt ? fmt(inAmt) : '-', bal: fmt(running),
+      o: outAmt, i: inAmt, b: running, v: t.voucherNo || ''
     });
   });
 
   countTo(document.getElementById('sheetClosingBalance'), closing);
-  lastSheet = { mode, closing, label: document.getElementById('sheetDateFilterLabel').textContent, rows: [...rows].reverse() };
+  lastSheet = {
+    mode,
+    closing,
+    totalIn: round2(totalIn),
+    totalOut: round2(totalOut),
+    label: document.getElementById('sheetDateFilterLabel').textContent,
+    rows: [...rows].reverse()
+  };
+
+  if (currentActiveView === 'statements') updateTopbarMetrics();
 
   if(!rows.length) {
     tBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:30px;">No statement entries found for selection parameters.</td></tr>`;
@@ -2046,6 +2541,7 @@ function mergeAllState() {
   if(document.getElementById('view-dashboard').classList.contains('active') && currentSessionUser) {
     document.getElementById('viewTitle').textContent = `Hi, ${currentSessionUser}`;
   }
+  updateTopbarMetrics();
 }
 
 function renderCredits() {
@@ -2060,6 +2556,7 @@ function renderCredits() {
 
   document.getElementById('lentList').innerHTML = creditListHTML(lent);
   document.getElementById('borrowedList').innerHTML = creditListHTML(borrowed);
+  if (currentActiveView === 'credits') updateTopbarMetrics();
 }
 
 function creditListHTML(list) {
@@ -2143,13 +2640,13 @@ const selected = new Set();
 const $ = (id) => document.getElementById(id);
 const numFmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/* --- animation helpers --- */
 function pulseAnim() {
   document.body.classList.add('animating');
   clearTimeout(window._an);
   window._an = setTimeout(() => document.body.classList.remove('animating'), 1000);
 }
 function countTo(el, to) {
+  if (!el) return;
   const from = el._v || 0; el._v = to; cancelAnimationFrame(el._r);
   if (from === to) { el.textContent = fmt(to); return; }
   const t0 = performance.now(), D = 700;
@@ -2186,7 +2683,6 @@ document.addEventListener('click', (e) => {
   b.appendChild(sp); setTimeout(() => sp.remove(), 600);
 });
 
-/* --- file saving that works on phones (share sheet) and desktop --- */
 async function saveFile(blob, name) {
   const file = new File([blob], name, { type: blob.type });
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -2283,6 +2779,7 @@ function renderTransactionsList() {
     $('bulkInfo').textContent = `${sel.length} selected • Net ${fmt(round2(net))}`;
     $('selectAllChk').checked = list.length > 0 && list.every(t => selected.has(t.id));
   }
+  if (currentActiveView === 'transactions') updateTopbarMetrics();
 }
 window.toggleSel = (id, force) => {
   const on = force === undefined ? !selected.has(id) : force;
@@ -2331,7 +2828,7 @@ function resetCategoriesToDefaults() {
   CATEGORIES_EXPENSE = [...DEFAULT_CATS.expense];
   CATEGORIES_INCOME = [...DEFAULT_CATS.income];
   editingCat = null;
-  transactions = []; credits = []; txLoadedFor = '';
+  transactions = []; credits = []; checklists = []; txLoadedFor = '';
 }
 
 function startCategoryListener() {
@@ -2408,7 +2905,7 @@ function renderProfile() {
   $('profileAvatar').className = `avatar avatar-lg ${avatarClass(currentSessionUser || '?')}`;
   $('profileAvatar').textContent = ini;
   $('profileName').textContent = currentSessionUser || 'guest';
-  $('profileMeta').textContent = `${transactions.length} entries • ${CATEGORIES_EXPENSE.length + CATEGORIES_INCOME.length} categories`;
+  $('profileMeta').textContent = `${transactions.length} entries • ${paymentModes.length} modes • ${CATEGORIES_EXPENSE.length + CATEGORIES_INCOME.length} categories`;
 }
 
 document.querySelectorAll('.cat-add').forEach(f => f.addEventListener('submit', async (e) => {
@@ -2422,11 +2919,10 @@ $('resetCatsBtn').addEventListener('click', async () => {
   try { await update(ref(db), { [`${databaseStreamPath}/categories`]: { expense: DEFAULT_CATS.expense, income: DEFAULT_CATS.income } }); showToast('Categories reset.'); }
   catch (e) { showToast('Failed: ' + e.message); }
 });
-document.querySelector('.user-badge').addEventListener('click', () => goTo('profile'));
-$('topbarAvatar').addEventListener('click', () => goTo('profile'));
+document.querySelector('.user-badge').addEventListener('click', () => window.goTo('profile'));
+$('topbarAvatar').addEventListener('click', () => window.goTo('profile'));
 
 /* ===================== v4: SEQUENTIAL VOUCHER NUMBERS ===================== */
-/* P0001.. = payments (expense), R0001.. = receipts (income), T0001.. = transfers. Counters are per user. */
 const PREFIX = { income: 'R', expense: 'P', transfer: 'T' };
 let txLoadedFor = '', _migrating = false;
 const vnoFmt = (p, n) => p + String(n).padStart(4, '0');
@@ -2437,7 +2933,6 @@ async function nextVoucher(type) {
   return vnoFmt(p, r.snapshot.val());
 }
 
-/* One-time: number older entries oldest-first and move them to their series key. */
 async function maybeMigrateVouchers() {
   if (_migrating || !currentSessionUser || txLoadedFor !== databaseStreamPath) return;
   const legacy = transactions.filter(t => !t.voucherNo);
@@ -2477,4 +2972,3 @@ async function maybeMigrateVouchers() {
 </script>
 </body>
 </html>
-  
